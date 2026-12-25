@@ -1,0 +1,27 @@
+# Cách ly máy Android: chỉ ra Internet, không tới được máy chủ, mạng nội bộ hay máy Android khác.
+# Mỗi máy đã có không gian mạng riêng (pasta); đây là lớp thứ hai cho phần đi ra ngoài.
+# Kết nối do ứng dụng trong Android mở ra đều là của người dùng acvm; kết nối web gọi vào máy ảo không bị ảnh hưởng.
+table inet android_vm
+delete table inet android_vm
+table inet android_vm {
+	set noi_bo4 {
+		type ipv4_addr; flags interval
+		elements = { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 }
+	}
+	set noi_bo6 {
+		type ipv6_addr; flags interval
+		elements = { ::/3, fc00::/7, fe80::/10, ff00::/8, 2002::/16 }
+	}
+	chain ra {
+		type filter hook output priority 0; policy accept;
+		meta skuid != acvm accept
+		ct state established,related accept
+		# Cổng proxy trung gian của web. Mạng riêng của mỗi máy chỉ nối tới đúng cổng của máy đó.
+		ip daddr 127.0.0.1 tcp dport 5700-5799 accept
+		fib daddr type { local, broadcast, multicast } counter reject
+		ip daddr @noi_bo4 counter reject
+		ip6 daddr @noi_bo6 counter reject
+		# Chặn gửi thư rác thẳng từ máy thuê.
+		tcp dport 25 counter reject
+	}
+}

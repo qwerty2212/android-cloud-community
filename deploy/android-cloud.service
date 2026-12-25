@@ -1,0 +1,27 @@
+[Unit]
+Description=Android Cloud
+After=network-online.target android-vm-firewall.service
+Wants=network-online.target
+
+[Service]
+User=androidcloud
+Group=androidcloud
+SupplementaryGroups=kvm acvm
+WorkingDirectory=/opt/android-cloud
+Environment=NODE_ENV=production BIND=127.0.0.1 PORT=8790 AC_DATA=/var/lib/android-cloud ANDROID_SDK_ROOT=/opt/android-sdk HOME=/var/lib/android-cloud
+# Máy ảo chạy tách riêng qua android-vm@.service
+Environment=AC_VM_UNIT=android-vm
+EnvironmentFile=-/etc/android-cloud.env
+# Cho phép mở cổng 80/443 mà không cần quyền root
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=3
+# Khởi động lại web không làm tắt máy ảo đang chạy.
+KillMode=process
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=no
+
+[Install]
+WantedBy=multi-user.target

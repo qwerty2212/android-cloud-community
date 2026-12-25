@@ -1,0 +1,13 @@
+[Unit]
+Description=Tường lửa cách ly các máy Android
+After=nftables.service ufw.service docker.service
+Before=android-cloud.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/android-vm.nft
+ExecReload=/usr/sbin/nft -f /etc/android-vm.nft
+
+[Install]
+WantedBy=multi-user.target

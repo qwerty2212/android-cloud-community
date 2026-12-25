@@ -1,0 +1,6 @@
+// Web chỉ được bật, tắt các dịch vụ máy Android, không đụng tới dịch vụ nào khác.
+polkit.addRule(function (action, subject) {
+  if (action.id === 'org.freedesktop.systemd1.manage-units' && subject.user === 'androidcloud' &&
+      /^android-vm@ac_[0-9a-f]+\.service$/.test(action.lookup('unit')) &&
+      ['start', 'stop', 'kill', 'reset-failed'].indexOf(action.lookup('verb')) >= 0) return polkit.Result.YES;
+});

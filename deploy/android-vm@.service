@@ -1,0 +1,51 @@
+# Mỗi máy ảo là một dịch vụ riêng, chạy bằng người dùng acvm không có quyền gì với web, dữ liệu web hay máy khác.
+[Unit]
+Description=Máy Android %i
+# Wants chứ không Requires: nạp lại tường lửa không được làm máy đang chạy khởi động lại. ExecStartPre vẫn chặn nếu thiếu tường lửa.
+Wants=android-vm-firewall.service
+After=android-vm-firewall.service
+
+[Service]
+Type=exec
+User=acvm
+Group=acvm
+SupplementaryGroups=kvm
+UMask=0007
+# Tường lửa bị gỡ thì không cho máy ảo chạy.
+ExecStartPre=+/usr/bin/nsenter --net=/proc/1/ns/net /usr/sbin/nft list chain inet android_vm ra
+# Web ghi tham số (cổng, số điện thoại, proxy) vào tệp này trước khi bật.
+EnvironmentFile=/var/lib/android-cloud/vm/%i.env
+Environment=AC_DATA=/var/lib/android-cloud HOME=/var/lib/android-cloud/home ANDROID_SDK_ROOT=/opt/android-sdk ANDROID_HOME=/opt/android-sdk ANDROID_AVD_HOME=/var/lib/android-cloud/avd XDG_RUNTIME_DIR=/tmp
+ExecStart=/usr/local/libexec/android-vm run %i
+ExecStartPost=+/usr/local/libexec/android-vm net $MAINPID
+# Tệp do trình giả lập tạo chỉ chủ của nó đọc được; mở cho nhóm để web lưu và khôi phục ổ đĩa.
+ExecStopPost=-/usr/bin/chmod -Rf g+rwX,g-s /var/lib/android-cloud/avd/%i.avd
+PrivateNetwork=yes
+StandardOutput=append:/var/lib/android-cloud/logs/%i.log
+StandardError=inherit
+Restart=no
+TimeoutStopSec=45
+
+# Chỉ thấy ổ đĩa của chính nó.
+TemporaryFileSystem=/var/lib/android-cloud:mode=1777
+BindPaths=/var/lib/android-cloud/avd/%i.avd
+BindReadOnlyPaths=/var/lib/android-cloud/avd/%i.ini /var/lib/android-cloud/.android/adbkey /var/lib/android-cloud/.android/adbkey.pub /var/lib/android-cloud/.emulator_console_auth_token
+InaccessiblePaths=-/opt/android-cloud -/etc/android-cloud.env -/etc/android-cloud-tls
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateIPC=yes
+ProtectProc=invisible
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+DevicePolicy=closed
+DeviceAllow=/dev/kvm rw
+DeviceAllow=/dev/net/tun rw
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+# Nhường CPU cho web để hình và điều khiển không giật khi máy ảo chạy nặng.
+CPUWeight=50
+TasksMax=2000
