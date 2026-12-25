@@ -1,10 +1,31 @@
 # Android Cloud
 
+**Tiếng Việt** | [English](README.en.md)
+
 Chạy điện thoại Android ảo trên máy của bạn và điều khiển qua trình duyệt. Dùng Android Emulator chính thức của Google (có CH Play) và scrcpy 5.2 để truyền hình.
 
-*Self-hosted Android phones in your browser: official Google emulator + scrcpy, one Node.js server, no build step. The interface is in Vietnamese.*
+![Điều khiển điện thoại ảo ngay trên trình duyệt](docs/images/main.png)
 
-Có gì: nhiều phiên bản Android và dòng máy (cả máy gập), bàn phím tiếng Việt, âm thanh, cài APK, cuộc gọi và tin nhắn giả lập, GPS, vân tay, proxy riêng từng máy, kịch bản tự động và hẹn giờ, bản lưu cả máy.
+## Có gì
+
+- Android 7 tới bản mới nhất, nhiều dòng máy của các hãng, có cả máy gập và máy tính bảng.
+- Gõ tiếng Việt, âm thanh, cài APK, gửi tệp, chụp màn hình.
+- Giả lập cuộc gọi, tin nhắn, vị trí GPS, lộ trình và vân tay.
+- Proxy riêng cho từng máy.
+- Ghi lại thao tác rồi phát lại, lặp, hẹn giờ hằng tuần.
+- Bản lưu cả máy, khôi phục cài đặt gốc, xóa mã PIN.
+- Dùng được trên trình duyệt điện thoại, tự chỉnh chất lượng theo mạng.
+- Trên Linux, mỗi máy ảo được cách ly khỏi server và mạng nhà bạn.
+
+## Hình ảnh
+
+| Chọn dòng máy và bản Android | Tự động: ghi, phát lại, hẹn giờ |
+|---|---|
+| ![Hộp tạo máy](docs/images/create.png) | ![Bảng tự động](docs/images/automation.png) |
+
+![Quản lý thiết bị: mã PIN, vân tay, bản lưu, cài đặt gốc](docs/images/devices.png)
+
+<img src="docs/images/mobile.png" alt="Dùng trên trình duyệt điện thoại" width="260">
 
 ## Cài đặt
 

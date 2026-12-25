@@ -1,5 +1,7 @@
 # Hướng dẫn cài đặt từ đầu
 
+**Tiếng Việt** | [English](INSTALL.en.md)
+
 Chọn một trong hai cách:
 
 - **[Cách A: Windows](#cách-a-windows)**: dùng thử hoặc dùng một mình trên máy đang có.
